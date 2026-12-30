@@ -4,22 +4,28 @@
 setlocal enabledelayedexpansion
 
 echo Script by CHUMBER
-::Changing to C drive in the case of script located in another drive
+REM Changing to C drive in the case of script located in another drive
 C:
 
-::Check and make a directory "copy" to Temporary store image for processing and filtering
+REM Check and make a directory "copy" to Temporary store image for processing and filtering
 if not exist "C:\Users\%USERNAME%\Desktop\copy" (
     mkdir "C:\Users\%USERNAME%\Desktop\copy" & echo creating temp directory sucessfull
 )
 
-::This the folder where spotlight stores its files
+REM This the folder where spotlight stores its files
 cd "C:\Users\%USERNAME%\AppData\Local\Packages\Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy\LocalState\Assets"
 
-::copy every file more the 200KB and add ".jpg" extension along with current date and time to the filename
+REM retrive the today's date in day-month-year format
+
+for /f "usebackq tokens=1 delims=" %%D in (`powershell -Noprofile -Command "Get-Date -Format dd-MM-yyyy"`) do (
+	set datenow=%%D
+)
+
+REM copy every file more the 200KB and add ".jpg" extension along with current date and time to the filename
 for %%p in (*) do (
     if %%~zp gtr 204800 (
         copy "%%p" "C:\Users\%USERNAME%\Desktop\copy"
-        ren "C:\Users\%USERNAME%\Desktop\copy\%%p" "s%%p_%date%.jpg"
+        ren "C:\Users\%USERNAME%\Desktop\copy\%%p" "s%%p_%datenow%.jpg"
     ) else (
         echo insufficient size
         )
@@ -27,7 +33,7 @@ for %%p in (*) do (
 
 cd "C:\Users\%USERNAME%\Desktop\copy"
 
-::copy every file more the 200KB and add ".jpg" extension along with current date and time to the filename
+REM copy every file more the 200KB and add ".jpg" extension along with current date and time to the filename
 for %%i in (*.jpg) do (
     powershell -NoProfile -Command ^
     "Add-Type -AssemblyName System.Drawing"; ^
@@ -59,9 +65,9 @@ if not exist "C:\Users\%USERNAME%\Pictures\spotlight" (
     mkdir "C:\Users\%USERNAME%\Pictures\spotlight" && echo Pictures\spotlight directory Created
 )
 
-::Copies the image(s) to pictures
+REM Copies the image(s) to pictures
 for %%r in (*.jpg) do (copy "%%r" "C:\Users\%USERNAME%\Pictures\spotlight")
-::deleting temp files
+REM deleting temp files
 for %%d in (*) do (del %%d)
 
 endlocal
